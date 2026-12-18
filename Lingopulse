@@ -1,0 +1,2524 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LingoPulse" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>LingoPulse — Apprendre l'Anglais (A1 → C1)</title>
+
+  <!-- Dynamic PWA Manifest & Apple Touch Icon -->
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              indigo: '#4f46e5',
+              indigoDark: '#3730a3',
+              coral: '#f43f5e',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              surface: '#f8fafc',
+            }
+          },
+          boxShadow: {
+            '3d-indigo': '0 4px 0 #3730a3',
+            '3d-emerald': '0 4px 0 #059669',
+            '3d-coral': '0 4px 0 #be123c',
+            '3d-amber': '0 4px 0 #b45309',
+            '3d-slate': '0 4px 0 #cbd5e1',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overscroll-behavior-y: none;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Tactile 3D Button Press Effect */
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 transparent !important;
+    }
+    /* Hide scrollbars cleanly */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Pulse animation for recording */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(244, 63, 94, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+    .recording-pulse {
+      animation: pulseRing 1.5s infinite;
+    }
+    /* Safe bottom padding for mobile app frame */
+    .pb-safe-nav {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+    .bottom-safe {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-slate-200/80">
+
+  <!-- Main Mobile App Container (Centered on desktop, full-screen on iPhone) -->
+  <div id="app" class="w-full max-w-md bg-slate-50 min-h-screen flex flex-col relative shadow-2xl overflow-x-hidden">
+
+    <!-- Top Gamification & Status Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-2.5 flex items-center justify-between">
+      <!-- Level Selector Pill -->
+      <button onclick="openLevelModal()" class="flex items-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-display font-bold text-xs px-3 py-1.5 rounded-xl border border-indigo-200 transition">
+        <span id="header-level-badge" class="bg-indigo-600 text-white px-1.5 py-0.5 rounded-md text-[11px]">A1</span>
+        <span id="header-level-name" class="truncate max-w-[95px]">Débutant</span>
+        <i class="fa-solid fa-chevron-down text-[10px] opacity-70"></i>
+      </button>
+
+      <!-- Gamification Counters -->
+      <div class="flex items-center gap-3 text-xs font-bold">
+        <!-- Streak -->
+        <div class="flex items-center gap-1 text-amber-500 bg-amber-50 px-2.5 py-1 rounded-xl border border-amber-200/70" title="Série quotidienne">
+          <i class="fa-solid fa-fire text-sm"></i>
+          <span id="stat-streak">1</span>
+        </div>
+        <!-- XP -->
+        <div class="flex items-center gap-1 text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200/70" title="Points d'expérience">
+          <i class="fa-solid fa-bolt text-sm"></i>
+          <span id="stat-xp">0</span>
+        </div>
+        <!-- Gems -->
+        <div class="flex items-center gap-1 text-rose-500 bg-rose-50 px-2.5 py-1 rounded-xl border border-rose-200/70" title="Gemmes">
+          <i class="fa-solid fa-gem text-sm"></i>
+          <span id="stat-gems">50</span>
+        </div>
+      </div>
+
+      <!-- iPhone Install Button -->
+      <button onclick="openInstallModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition" title="Installer sur iPhone">
+        <i class="fa-brands fa-apple text-base"></i>
+      </button>
+    </header>
+
+    <!-- Dynamic Main View Area -->
+    <main id="main-content" class="flex-1 overflow-y-auto pb-safe-nav">
+      <!-- Content injected dynamically by JS -->
+    </main>
+
+    <!-- Bottom Tab Navigation Bar (iOS Ergonomics) -->
+    <nav class="fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 z-30 bottom-safe">
+      <div class="grid grid-cols-5 py-1.5 px-1">
+        <button onclick="switchTab('path')" data-tab="path" class="nav-btn flex flex-col items-center justify-center py-1 text-indigo-600">
+          <div class="w-9 h-7 rounded-xl flex items-center justify-center mb-0.5 nav-icon-bg bg-indigo-50">
+            <i class="fa-solid fa-route text-base"></i>
+          </div>
+          <span class="text-[10px] font-bold">Parcours</span>
+        </button>
+
+        <button onclick="switchTab('vocab')" data-tab="vocab" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-400">
+          <div class="w-9 h-7 rounded-xl flex items-center justify-center mb-0.5 nav-icon-bg relative">
+            <i class="fa-solid fa-book-bookmark text-base"></i>
+            <span id="vocab-badge-count" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+          </div>
+          <span class="text-[10px] font-semibold">Vocabulaire</span>
+        </button>
+
+        <button onclick="switchTab('tutor')" data-tab="tutor" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-400">
+          <div class="w-9 h-7 rounded-xl flex items-center justify-center mb-0.5 nav-icon-bg">
+            <i class="fa-solid fa-robot text-base"></i>
+          </div>
+          <span class="text-[10px] font-semibold">Prof IA</span>
+        </button>
+
+        <button onclick="switchTab('review')" data-tab="review" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-400">
+          <div class="w-9 h-7 rounded-xl flex items-center justify-center mb-0.5 nav-icon-bg relative">
+            <i class="fa-solid fa-brain text-base"></i>
+            <span id="due-badge-count" class="hidden absolute -top-1 -right-1 bg-amber-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+          </div>
+          <span class="text-[10px] font-semibold">Révisions</span>
+        </button>
+
+        <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-400">
+          <div class="w-9 h-7 rounded-xl flex items-center justify-center mb-0.5 nav-icon-bg">
+            <i class="fa-solid fa-chart-line text-base"></i>
+          </div>
+          <span class="text-[10px] font-semibold">Profil</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- FULL-SCREEN INTERACTIVE LESSON PLAYER OVERLAY -->
+    <div id="lesson-overlay" class="fixed inset-0 z-50 bg-white max-w-md mx-auto hidden flex-col">
+      <!-- Lesson Top Progress Bar -->
+      <div class="px-4 pt-4 pb-2 flex items-center gap-3 border-b border-slate-100">
+        <button onclick="confirmCloseLesson()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+        <div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div id="lesson-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 10%;"></div>
+        </div>
+        <div class="flex items-center gap-1 text-rose-500 font-bold text-sm">
+          <i class="fa-solid fa-heart"></i>
+          <span id="lesson-hearts">5</span>
+        </div>
+      </div>
+
+      <!-- Exercise Content Container -->
+      <div id="lesson-body" class="flex-1 overflow-y-auto p-5 flex flex-col justify-between">
+        <!-- Injected per question -->
+      </div>
+
+      <!-- Detailed Feedback & Action Drawer -->
+      <div id="lesson-footer" class="p-4 border-t border-slate-200 bg-white bottom-safe">
+        <!-- Dynamically updates between Check Button & Detailed French Correction Card -->
+      </div>
+    </div>
+
+    <!-- LEVEL SELECTOR MODAL -->
+    <div id="level-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center max-w-md mx-auto">
+      <div class="bg-white w-full rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="font-display font-extrabold text-lg text-slate-900">Choisir mon niveau CECRL</h3>
+          <button onclick="closeLevelModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">Le parcours, les exercices et le Professeur IA s'adaptent automatiquement au niveau sélectionné.</p>
+        <div id="level-list" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
+          <!-- Levels rendered here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD / SCAN VOCABULARY MODAL -->
+    <div id="add-vocab-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center max-w-md mx-auto">
+      <div class="bg-white w-full rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="font-display font-extrabold text-lg text-slate-900">Enrichir mon vocabulaire</h3>
+          <button onclick="closeAddVocabModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl mb-4 text-xs font-bold">
+          <button onclick="setVocabModalMode('single')" id="vmode-single" class="py-2 rounded-lg bg-white text-indigo-600 shadow-xs">Mot unique</button>
+          <button onclick="setVocabModalMode('bulk')" id="vmode-bulk" class="py-2 rounded-lg text-slate-500">Liste / Texte</button>
+          <button onclick="setVocabModalMode('photo')" id="vmode-photo" class="py-2 rounded-lg text-slate-500"><i class="fa-solid fa-camera mr-1"></i>Photo cours</button>
+        </div>
+
+        <!-- Shared Metadata: Theme & Chapter -->
+        <div class="grid grid-cols-2 gap-2.5 mb-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Thème</label>
+            <select id="vocab-input-theme" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-medium">
+              <option value="Vie quotidienne">Vie quotidienne</option>
+              <option value="Business & Commerce">Business & Commerce</option>
+              <option value="Management & Entreprise">Management & Entreprise</option>
+              <option value="Économie & IA">Économie & Actualité / IA</option>
+              <option value="Examens & Oraux">Examens & Oraux</option>
+              <option value="Argumentation">Argumentation & Opinion</option>
+              <option value="Cours / Personnel" selected>Mes Cours (Perso)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Chapitre / Cours</label>
+            <input type="text" id="vocab-input-chapter" placeholder="Ex: Chapitre 4 - IA" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+        </div>
+
+        <!-- Mode 1: Single Word -->
+        <div id="vocab-form-single" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Mot ou expression en anglais *</label>
+            <div class="flex gap-2">
+              <input type="text" id="vocab-input-en" placeholder="Ex: Sustainable growth, To leverage..." class="flex-1 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-semibold" />
+              <button onclick="autoEnrichSingleWord()" id="btn-ai-enrich" class="bg-indigo-600 text-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 hover:bg-indigo-700">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-IA
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1">Cliquez sur "Auto-IA" pour remplir automatiquement la traduction, phonétique, définition et exemple.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Traduction française *</label>
+              <input type="text" id="vocab-input-fr" placeholder="Ex: Croissance durable" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Phonétique / Nature</label>
+              <input type="text" id="vocab-input-ipa" placeholder="/səˈsteɪnəbl/ (adj.)" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Définition en anglais</label>
+            <input type="text" id="vocab-input-def" placeholder="Economic growth that can be maintained..." class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Phrase d'exemple en contexte</label>
+            <input type="text" id="vocab-input-ex" placeholder="Companies must focus on sustainable growth." class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+
+          <button onclick="saveSingleVocabWord()" class="w-full py-3 bg-emerald-500 text-white font-display font-bold rounded-xl shadow-3d-emerald btn-3d text-sm mt-2">
+            Enregistrer dans mon carnet
+          </button>
+        </div>
+
+        <!-- Mode 2: Bulk Paste -->
+        <div id="vocab-form-bulk" class="hidden space-y-3">
+          <label class="block text-[11px] font-bold text-slate-600">Collez vos notes ou liste de mots (un par ligne ou texte brut)</label>
+          <textarea id="vocab-bulk-text" rows="5" placeholder="Ex:&#10;Offshoring = délocalisation&#10;Supply chain&#10;To streamline processes&#10;Market share" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-3"></textarea>
+          <button onclick="processBulkVocab()" id="btn-bulk-ai" class="w-full py-3 bg-indigo-600 text-white font-display font-bold rounded-xl shadow-3d-indigo btn-3d text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Analyser & Enrichir toute la liste
+          </button>
+        </div>
+
+        <!-- Mode 3: Photo Scan (Gemini Vision) -->
+        <div id="vocab-form-photo" class="hidden space-y-3">
+          <div class="border-2 border-dashed border-indigo-200 bg-indigo-50/50 rounded-2xl p-5 text-center">
+            <i class="fa-solid fa-camera-retro text-3xl text-indigo-500 mb-2"></i>
+            <p class="text-xs font-bold text-slate-700 mb-1">Importez une photo de votre cahier ou polycopié</p>
+            <p class="text-[11px] text-slate-500 mb-3">L'IA extrait automatiquement tout le vocabulaire anglais, génère les traductions, définitions et exemples.</p>
+            <input type="file" id="vocab-photo-input" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event)" />
+            <button onclick="document.getElementById('vocab-photo-input').click()" id="btn-photo-scan" class="bg-indigo-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-3d-indigo btn-3d inline-flex items-center gap-2">
+              <i class="fa-solid fa-image"></i> Prendre / Choisir une photo
+            </button>
+          </div>
+          <div id="photo-preview-box" class="hidden">
+            <img id="photo-preview-img" class="w-full h-36 object-cover rounded-xl border border-slate-200 mb-2" />
+            <div id="photo-scan-status" class="text-xs text-center font-semibold text-indigo-600 py-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT VOCABULARY MODAL -->
+    <div id="edit-vocab-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 max-w-md mx-auto">
+      <div class="bg-white w-full rounded-3xl p-5 shadow-2xl">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="font-display font-extrabold text-base text-slate-900">Modifier la fiche</h3>
+          <button onclick="closeEditVocabModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <input type="hidden" id="edit-vocab-id" />
+        <div class="space-y-2.5">
+          <div>
+            <label class="text-[11px] font-bold text-slate-600">Anglais</label>
+            <input type="text" id="edit-vocab-en" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-600">Français</label>
+            <input type="text" id="edit-vocab-fr" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600">Thème</label>
+              <input type="text" id="edit-vocab-theme" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600">Chapitre</label>
+              <input type="text" id="edit-vocab-chapter" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-600">Définition</label>
+            <input type="text" id="edit-vocab-def" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-600">Exemple</label>
+            <input type="text" id="edit-vocab-ex" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2" />
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button onclick="deleteVocabFromEdit()" class="px-4 py-2.5 bg-rose-50 text-rose-600 font-bold rounded-xl text-xs">Supprimer</button>
+            <button onclick="saveEditedVocab()" class="flex-1 py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-xs shadow-3d-indigo btn-3d">Enregistrer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IPHONE INSTALL GUIDE MODAL -->
+    <div id="install-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center max-w-md mx-auto">
+      <div class="bg-white w-full rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
+        <div class="flex justify-between items-center mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl">
+              <i class="fa-brands fa-apple"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-extrabold text-base text-slate-900">Installer sur iPhone</h3>
+              <p class="text-[11px] text-slate-500">Application Web Progressive (PWA)</p>
+            </div>
+          </div>
+          <button onclick="closeInstallModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="space-y-3 text-xs text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/80 mb-4">
+          <div class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">1</span>
+            <p>Ouvrez cette page dans <strong>Safari</strong> sur votre iPhone.</p>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">2</span>
+            <p>Appuyez sur le bouton <strong>Partager</strong> <span class="inline-flex items-center justify-center px-1.5 py-0.5 bg-white border border-slate-300 rounded text-indigo-600"><i class="fa-solid fa-arrow-up-from-bracket"></i></span> en bas de l'écran.</p>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">3</span>
+            <p>Faites défiler vers le bas et sélectionnez <strong>« Sur l’écran d’accueil »</strong> <span class="inline-flex items-center justify-center px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-700"><i class="fa-regular fa-square-plus"></i></span>.</p>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-emerald-500 text-white font-bold flex items-center justify-center shrink-0">4</span>
+            <p>Appuyez sur <strong>Ajouter</strong>. L'icône <strong>LingoPulse</strong> apparaîtra comme une vraie application iOS plein écran !</p>
+          </div>
+        </div>
+
+        <button onclick="closeInstallModal()" class="w-full py-3 bg-indigo-600 text-white font-display font-bold rounded-xl shadow-3d-indigo btn-3d text-sm">
+          J'ai compris !
+        </button>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2 max-w-[90%]">
+      <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toast-msg">Notification</span>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PWA DYNAMIC ICON & MANIFEST GENERATION (FOR IPHONE HOME SCREEN)
+    // =========================================================================
+    (function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4f46e5"/>
+            <stop offset="100%" stop-color="#f43f5e"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="115" fill="url(#g)"/>
+        <path d="M160 150h55v165h135v47H160z" fill="#ffffff"/>
+        <circle cx="345" cy="185" r="34" fill="#10b981"/>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+      document.getElementById('apple-touch-icon').href = iconUrl;
+
+      const manifest = {
+        name: "LingoPulse - Apprendre l'Anglais",
+        short_name: "LingoPulse",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#f8fafc",
+        theme_color: "#4f46e5",
+        icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml" }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+    })();
+
+    // =========================================================================
+    // 2. CURRICULUM DATABASE (A1, A2, B1, B2, C1 — RICH FRENCH EXPLANATIONS)
+    // =========================================================================
+    const LEVELS = [
+      { id: 'A1', name: 'Débutant', desc: 'Bases essentielles, présentations & vie quotidienne', color: 'emerald' },
+      { id: 'A2', name: 'Élémentaire', desc: 'Situations courantes, voyages & premiers échanges pros', color: 'teal' },
+      { id: 'B1', name: 'Intermédiaire', desc: 'Entreprise, opinions, actualité & autonomie', color: 'indigo' },
+      { id: 'B2', name: 'Avancé', desc: 'Négociation, économie, IA & argumentation structurée', color: 'amber' },
+      { id: 'C1', name: 'Autonome', desc: 'Nuances académiques, géopolitique & maîtrise orale', color: 'rose' }
+    ];
+
+    const CURRICULUM = {
+      'A1': [
+        {
+          id: 'a1-daily-1',
+          theme: 'Vie quotidienne',
+          icon: 'fa-mug-hot',
+          color: 'emerald',
+          title: 'Se présenter & Saluer',
+          subtitle: 'Formules naturelles & verbe To Be',
+          xp: 25,
+          exercises: [
+            {
+              type: 'mcq',
+              prompt: 'Comment dit-on naturellement « Je travaille dans le marketing » ?',
+              question: 'I ___ in marketing.',
+              options: ['work', 'works', 'working', 'am work'],
+              answer: 'work',
+              explanation: 'Au présent simple (Present Simple), on utilise la base verbale « work » avec « I » pour parler d’une situation permanente ou d’un métier. « Works » s’utilise uniquement à la 3e personne du singulier (he/she/it).'
+            },
+            {
+              type: 'order',
+              prompt: 'Construisez la phrase en anglais :',
+              frenchHint: '« Enchanté de faire votre connaissance, je m’appelle Camille. »',
+              words: ['Nice', 'to', 'meet', 'you,', 'my', 'name', 'is', 'Camille.'],
+              answer: 'Nice to meet you, my name is Camille.',
+              explanation: 'L’expression idiomatique pour « Enchanté » est « Nice to meet you » (littéralement : agréable de vous rencontrer). Attention à l’ordre : adjectif possessif « my » + nom « name » + verbe « is ».'
+            },
+            {
+              type: 'listen',
+              prompt: 'Écoutez attentivement et choisissez la bonne traduction :',
+              audioText: 'Could you speak a little slower, please?',
+              options: [
+                'Pourriez-vous parler un peu plus lentement, s’il vous plaît ?',
+                'Pouvez-vous répéter votre nom, s’il vous plaît ?',
+                'Où se trouve la salle de réunion, s’il vous plaît ?'
+              ],
+              answer: 'Pourriez-vous parler un peu plus lentement, s’il vous plaît ?',
+              explanation: '« Could you... » est la formule polie pour demander un service. « Slower » est le comparatif de « slow » (lent) → plus lentement.'
+            },
+            {
+              type: 'speak',
+              prompt: 'Prononcez cette phrase à voix haute :',
+              targetText: 'I am learning English every day',
+              frenchHint: 'J’apprends l’anglais tous les jours',
+              explanation: 'Pensez à bien prononcer le « h » aspiré de « every » (/ˈevri/) et le son « th » ou nasal final de « English » (/ˈɪŋɡlɪʃ/).'
+            }
+          ]
+        },
+        {
+          id: 'a1-daily-2',
+          theme: 'Vie quotidienne',
+          icon: 'fa-clock',
+          color: 'indigo',
+          title: 'Routines & Horaires',
+          subtitle: 'Prépositions de temps (at, on, in)',
+          xp: 25,
+          exercises: [
+            {
+              type: 'mcq',
+              prompt: 'Complétez avec la bonne préposition de temps :',
+              question: 'The meeting starts ___ 9:30 AM ___ Monday.',
+              options: ['at / on', 'in / at', 'on / in', 'at / in'],
+              answer: 'at / on',
+              explanation: 'Règle d’or en anglais : on utilise toujours « AT » devant une heure précise (at 9:30) et « ON » devant un jour de la semaine (on Monday). « IN » est réservé aux mois, années et saisons.'
+            },
+            {
+              type: 'order',
+              prompt: 'Remettez les mots dans l’ordre :',
+              frenchHint: '« Elle prend toujours un café avant le travail. »',
+              words: ['She', 'always', 'has', 'coffee', 'before', 'work.'],
+              answer: 'She always has coffee before work.',
+              explanation: 'L’adverbe de fréquence « always » se place AVANT le verbe principal (« has »). De plus, avec « She », « have » devient « has ».'
+            },
+            {
+              type: 'listen',
+              prompt: 'Écoutez la phrase et complétez le mot manquant :',
+              audioText: 'I usually commute to the office by train.',
+              question: 'I usually ___ to the office by train.',
+              options: ['commute', 'compute', 'complete', 'comfort'],
+              answer: 'commute',
+              explanation: '« To commute » signifie faire le trajet quotidien domicile-travail. C’est un verbe indispensable de la vie quotidienne et professionnelle.'
+            }
+          ]
+        }
+      ],
+      'A2': [
+        {
+          id: 'a2-pro-1',
+          theme: 'Anglais professionnel',
+          icon: 'fa-briefcase',
+          color: 'indigo',
+          title: 'Emails & Appels Pros',
+          subtitle: 'Politesse commerciale et demandes',
+          xp: 30,
+          exercises: [
+            {
+              type: 'mcq',
+              prompt: 'Quelle formule convient le mieux pour joindre un fichier dans un email ?',
+              question: 'Please find ___ the quarterly report.',
+              options: ['attached', 'attaching', 'attach', 'attachment'],
+              answer: 'attached',
+              explanation: '« Please find attached... » est la formule standard internationale pour dire « Veuillez trouver ci-joint... ». On utilise le participe passé « attached ».'
+            },
+            {
+              type: 'order',
+              prompt: 'Formulez une demande polie :',
+              frenchHint: '« Pourriez-vous m’envoyer la facture d’ici vendredi ? »',
+              words: ['Could', 'you', 'send', 'me', 'the', 'invoice', 'by', 'Friday?'],
+              answer: 'Could you send me the invoice by Friday?',
+              explanation: '« By + date/jour » signifie « au plus tard le / d’ici ». « Invoice » désigne une facture commerciale (à ne pas confondre avec « receipt » = ticket de caisse).'
+            },
+            {
+              type: 'listen',
+              prompt: 'Écoutez ce message vocal professionnel :',
+              audioText: 'I am calling to reschedule our appointment for tomorrow afternoon.',
+              options: [
+                'J’appelle pour reporter notre rendez-vous de demain après-midi.',
+                'J’appelle pour annuler définitivement notre contrat.',
+                'J’appelle pour confirmer ma présence ce matin.'
+              ],
+              answer: 'J’appelle pour reporter notre rendez-vous de demain après-midi.',
+              explanation: 'Le préfixe « re- » devant « schedule » (planifier) donne « reschedule » : replanifier, reporter un rendez-vous.'
+            },
+            {
+              type: 'speak',
+              prompt: 'Répétez cette phrase utile au téléphone :',
+              targetText: 'Thank you for getting back to me so quickly',
+              frenchHint: 'Merci de m’avoir répondu si rapidement',
+              explanation: '« To get back to someone » est un phrasal verb très courant signifiant « recontacter / répondre à quelqu’un ».'
+            }
+          ]
+        }
+      ],
+      'B1': [
+        {
+          id: 'b1-biz-1',
+          theme: 'Entreprises & Management',
+          icon: 'fa-people-group',
+          color: 'indigo',
+          title: 'Réunions & Gestion de projet',
+          subtitle: 'Deadlines, objectifs et collaboration',
+          xp: 35,
+          exercises: [
+            {
+              type: 'mcq',
+              prompt: 'Choisissez le terme précis utilisé en entreprise :',
+              question: 'We need to ___ our workflow to meet the tight deadline.',
+              options: ['streamline', 'undermine', 'postpone', 'neglect'],
+              answer: 'streamline',
+              explanation: '« To streamline » signifie rationaliser, simplifier ou optimiser un processus pour gagner en efficacité. « Tight deadline » désigne un délai serré.'
+            },
+            {
+              type: 'order',
+              prompt: 'Construisez une phrase de réunion :',
+              frenchHint: '« Faisons le point sur l’avancement du projet. »',
+              words: ['Let’s', 'touch', 'base', 'on', 'the', 'project’s', 'progress.'],
+              answer: 'Let’s touch base on the project’s progress.',
+              explanation: '« To touch base (with someone) » est une expression très fréquente en management qui signifie « faire le point / prendre des nouvelles rapidement ».'
+            },
+            {
+              type: 'listen',
+              prompt: 'Écoutez l’intervention du manager :',
+              audioText: 'Our main priority this quarter is to boost customer retention.',
+              options: [
+                'Notre priorité ce trimestre est d’augmenter la fidélisation client.',
+                'Notre objectif est de réduire les effectifs ce semestre.',
+                'Nous devons lancer un nouveau produit dès demain.'
+              ],
+              answer: 'Notre priorité ce trimestre est d’augmenter la fidélisation client.',
+              explanation: '« Quarter » = trimestre (Q1, Q2, Q3, Q4). « Customer retention » désigne la capacité d’une entreprise à conserver ses clients.'
+            },
+            {
+              type: 'speak',
+              prompt: 'Exprimez votre point de vue en réunion :',
+              targetText: 'From my perspective, we should allocate more resources to research',
+              frenchHint: 'De mon point de vue, nous devrions allouer plus de ressources à la recherche',
+              explanation: '« Allocate resources » est une collocation naturelle en anglais des affaires. Accentuez bien la première syllabe de « RE-sources ».'
+            }
+          ]
+        },
+        {
+          id: 'b1-arg-1',
+          theme: 'Argumentation & Opinion',
+          icon: 'fa-comments',
+          color: 'coral',
+          title: 'Structurer son opinion',
+          subtitle: 'Connecteurs logiques pour l’oral et l’écrit',
+          xp: 35,
+          exercises: [
+            {
+              type: 'mcq',
+              prompt: 'Quel connecteur exprime une concession (« Bien que / Malgré ») ?',
+              question: '___ remote work offers flexibility, it can sometimes reduce team cohesion.',
+              options: ['Although', 'Therefore', 'Moreover', 'Because'],
+              answer: 'Although',
+              explanation: '« Although » (bien que) introduit une proposition subordonnée d’opposition/concession. « Therefore » exprime la conséquence (donc) et « Moreover » l’ajout (de plus).'
+            },
+            {
+              type: 'order',
+              prompt: 'Ordonnez cet argument structuré :',
+              frenchHint: '« D’une part, cela permet de gagner du temps ; d’autre part, cela coûte cher. »',
+              words: ['On', 'the', 'one', 'hand,', 'it', 'saves', 'time;', 'on', 'the', 'other', 'hand,', 'it', 'is', 'expensive.'],
+              answer: 'On the one hand, it saves time; on the other hand, it is expensive.',
+              explanation: 'Pour peser le pour et le contre à l’oral comme à l’écrit, utilisez le balancement exact : « On the one hand... on the other hand... » (notez l’article « the » dans la première partie).'
+            }
+          ]
+        }
+      ],
+      'B2': [
+        {
+          id: 'b2-econ-1',
+          theme: 'Économie & Actualité',
+          icon: 'fa-microchip',
+          color: 'amber',
+          title: 'IA, Mondialisation & Travail',
+          subtitle: 'Vocabulaire économique et débats contemporains',
+          xp: 45,
+          exercises: [
+            {
+              type: 'mcq',
+              prompt: 'Quel terme désigne le transfert d’activités d’une entreprise vers l’étranger ?',
+              question: 'Many manufacturing firms resorted to ___ to cut labor costs.',
+              options: ['offshoring', 'upskilling', 'crowdfunding', 'brainstorming'],
+              answer: 'offshoring',
+              explanation: '« Offshoring » signifie la délocalisation (transférer la production à l’étranger). À l’inverse, « reshoring » désigne la relocalisation, et « upskilling » la montée en compétences.'
+            },
+            {
+              type: 'order',
+              prompt: 'Formulez une analyse sur l’intelligence artificielle :',
+              frenchHint: '« L’intelligence artificielle est en train de remodeler le marché du travail mondial. »',
+              words: ['Artificial', 'intelligence', 'is', 'reshaping', 'the', 'global', 'labor', 'market.'],
+              answer: 'Artificial intelligence is reshaping the global labor market.',
+              explanation: '« To reshape » signifie remodeler / transformer en profondeur. « Labor market » (US) ou « labour market » (UK) = le marché du travail.'
+            },
+            {
+              type: 'listen',
+              prompt: 'Écoutez cet extrait d’analyse économique :',
+              audioText: 'Supply chain disruptions have highlighted the vulnerability of over-reliance on single-country manufacturing.',
+              options: [
+                'Les perturbations des chaînes d’approvisionnement ont mis en lumière la vulnérabilité liée à une dépendance excessive envers un seul pays.',
+                'La croissance économique dépend uniquement de la baisse des taux d’intérêt.',
+                'Les entreprises refusent désormais d’investir dans la transition écologique.'
+              ],
+              answer: 'Les perturbations des chaînes d’approvisionnement ont mis en lumière la vulnérabilité liée à une dépendance excessive envers un seul pays.',
+              explanation: 'Vocabulaire clé B2/C1 : « Supply chain disruptions » (perturbations de la chaîne logistique), « highlight » (mettre en évidence), « over-reliance » (dépendance excessive).'
+            },
+            {
+              type: 'speak',
+              prompt: 'Prononcez cette phrase d’oral d’examen :',
+              targetText: 'Companies must strike a balance between automation and human expertise',
+              frenchHint: 'Les entreprises doivent trouver un équilibre entre automatisation et expertise humaine',
+              explanation: '« To strike a balance between A and B » est une expression idiomatique très appréciée aux examens (IELTS, TOEIC, concours) pour dire « trouver un juste équilibre ».'
+            }
+          ]
+        },
+        {
+          id: 'b2-env-1',
+          theme: 'Environnement & Transition',
+          icon: 'fa-leaf',
+          color: 'emerald',
+          title: 'Enjeux climatiques & RSE',
+          subtitle: 'Développement durable et politiques publiques',
+          xp: 45,
+          exercises: [
+            {
+              type: 'mcq',
+              prompt: 'Complétez cette phrase sur la transition énergétique :',
+              question: 'Governments are phasing ___ fossil fuels in favor of renewable energy.',
+              options: ['out', 'in', 'up', 'off'],
+              answer: 'out',
+              explanation: '« To phase out » est un phrasal verb essentiel qui signifie « éliminer progressivement / sortir progressivement de ». Son contraire est « to phase in » (introduire progressivement).'
+            },
+            {
+              type: 'order',
+              prompt: 'Construisez l’argument :',
+              frenchHint: '« L’écoblanchiment nuit à la confiance des consommateurs envers les marques. »',
+              words: ['Greenwashing', 'undermines', 'consumer', 'trust', 'in', 'brands.'],
+              answer: 'Greenwashing undermines consumer trust in brands.',
+              explanation: '« To undermine » signifie saper, miner ou affaiblir progressivement. Notez la préposition « trust IN someone/something » (confiance en).'
+            }
+          ]
+        }
+      ],
+      'C1': [
+        {
+          id: 'c1-exec-1',
+          theme: 'Examens & Oraux C1',
+          icon: 'fa-award',
+          color: 'rose',
+          title: 'Rhétorique, Nuance & Diplomatie',
+          subtitle: 'Inversions, subjonctif et registre soutenu',
+          xp: 60,
+          exercises: [
+            {
+              type: 'mcq',
+              prompt: 'Maîtrisez l’inversion emphatique de niveau C1 :',
+              question: 'Not only ___ the new policy boost productivity, but it also improved employee morale.',
+              options: ['did', 'has', 'was', 'does'],
+              answer: 'did',
+              explanation: 'Lorsqu’une phrase commence par un adverbe restrictif ou négatif comme « Not only », on effectue une inversion sujet-auxiliaire (comme dans une question). Le second verbe (« improved ») étant au prétérit, on utilise l’auxiliaire « did ».'
+            },
+            {
+              type: 'order',
+              prompt: 'Construisez une phrase de synthèse de haut niveau :',
+              frenchHint: '« Il est impératif que les décideurs politiques anticipent les répercussions éthiques de l’IA. »',
+              words: ['It', 'is', 'imperative', 'that', 'policymakers', 'anticipate', 'the', 'ethical', 'implications', 'of', 'AI.'],
+              answer: 'It is imperative that policymakers anticipate the ethical implications of AI.',
+              explanation: 'Après « It is imperative/crucial/essential that... », l’anglais soutenu utilise le subjonctif présent (base verbale sans « -s » même à la 3e personne du singulier).'
+            },
+            {
+              type: 'listen',
+              prompt: 'Écoutez cette intervention académique :',
+              audioText: 'While globalization has undeniably lifted millions out of poverty, it has concurrently exacerbated income inequality within developed nations.',
+              options: [
+                'Bien que la mondialisation ait indéniablement sorti des millions de personnes de la pauvreté, elle a simultanément exacerbé les inégalités de revenus dans les pays développés.',
+                'La mondialisation a totalement éliminé les écarts de richesse dans le monde entier.',
+                'Les pays développés refusent tout échange commercial international.'
+              ],
+              answer: 'Bien que la mondialisation ait indéniablement sorti des millions de personnes de la pauvreté, elle a simultanément exacerbé les inégalités de revenus dans les pays développés.',
+              explanation: 'Structure C1 exemplaire : concession nuancée (« While... undeniably... ») suivie d’une antithèse précise (« concurrently exacerbated » = simultanément exacerbé).'
+            },
+            {
+              type: 'speak',
+              prompt: 'Prononcez cette phrase avec assurance et fluidité :',
+              targetText: 'This paradigm shift warrants a comprehensive reassessment of our long-term strategy',
+              frenchHint: 'Ce changement de paradigme justifie une réévaluation complète de notre stratégie à long terme',
+              explanation: 'Attention à la prononciation de « paradigm » (/ˈpærədaɪm/ — le « g » est muet) et de « warrants » (justifie/nécessite).'
+            }
+          ]
+        }
+      ]
+    };
+
+    // Starter Personal Vocabulary Deck (Pre-populated so user can test immediately, fully editable)
+    const INITIAL_VOCAB = [
+      {
+        id: 'v-init-1',
+        en: 'Artificial intelligence',
+        fr: 'Intelligence artificielle',
+        ipa: '/ˌɑːtɪˈfɪʃl ɪnˈtelɪdʒəns/ (n.)',
+        def: 'The simulation of human intelligence processes by computer systems.',
+        ex: 'Generative artificial intelligence is transforming customer service.',
+        theme: 'Économie & IA',
+        chapter: 'Module 1 - Tech',
+        dateAdded: new Date().toISOString().split('T')[0],
+        mastery: 1,
+        nextReview: Date.now() // Due now for immediate demo
+      },
+      {
+        id: 'v-init-2',
+        en: 'Offshoring',
+        fr: 'Délocalisation',
+        ipa: '/ˌɒfˈʃɔːrɪŋ/ (n.)',
+        def: 'The practice of basing some of a company’s processes or services overseas to reduce costs.',
+        ex: 'The debate around offshoring versus domestic production remains central.',
+        theme: 'Économie & IA',
+        chapter: 'Module 2 - Mondialisation',
+        dateAdded: new Date().toISOString().split('T')[0],
+        mastery: 0,
+        nextReview: Date.now()
+      },
+      {
+        id: 'v-init-3',
+        en: 'To leverage',
+        fr: 'Tirer parti de / Exploiter stratégiquement',
+        ipa: '/ˈliːvərɪdʒ/ (v.)',
+        def: 'To use something to maximum advantage.',
+        ex: 'We can leverage data analytics to improve our marketing ROI.',
+        theme: 'Business & Commerce',
+        chapter: 'Vocabulaire Pro',
+        dateAdded: new Date().toISOString().split('T')[0],
+        mastery: 2,
+        nextReview: Date.now() + 86400000
+      },
+      {
+        id: 'v-init-4',
+        en: 'Nevertheless',
+        fr: 'Néanmoins / Toutefois',
+        ipa: '/ˌnevəðəˈles/ (adv.)',
+        def: 'In spite of that; notwithstanding; all the same.',
+        ex: 'The project faced delays; nevertheless, it was delivered within budget.',
+        theme: 'Argumentation',
+        chapter: 'Connecteurs Oraux',
+        dateAdded: new Date().toISOString().split('T')[0],
+        mastery: 1,
+        nextReview: Date.now()
+      }
+    ];
+
+    // =========================================================================
+    // 3. PERSISTENT STATE MANAGEMENT (LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = 'lingopulse_state_v1';
+
+    let appState = {
+      currentLevel: 'A1',
+      xp: 0,
+      gems: 50,
+      streak: 1,
+      lastActiveDate: new Date().toISOString().split('T')[0],
+      completedLessons: [], // array of lesson IDs
+      vocabulary: INITIAL_VOCAB,
+      chatHistory: [
+        {
+          role: 'ai',
+          en: "Hello! I'm Alex, your personal English coach. What would you like to talk about today? We can practice everyday English, business scenarios, or debate topics like AI and globalization!",
+          fr: "Bonjour ! Je suis Alex, votre professeur d'anglais personnel. De quoi souhaitez-vous discuter aujourd'hui ? Nous pouvons pratiquer l'anglais quotidien, des situations professionnelles ou débattre sur l'IA et la mondialisation !",
+          correction: null
+        }
+      ],
+      weaknesses: []
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+          if (!Array.isArray(appState.vocabulary)) appState.vocabulary = INITIAL_VOCAB;
+        }
+        checkDailyStreak();
+      } catch (e) {
+        console.error('Erreur chargement sauvegarde:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateHeaderStats();
+      } catch (e) {
+        console.error('Erreur sauvegarde:', e);
+      }
+    }
+
+    function checkDailyStreak() {
+      const today = new Date().toISOString().split('T')[0];
+      if (appState.lastActiveDate !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+        if (appState.lastActiveDate === yesterday) {
+          appState.streak += 1;
+        } else {
+          appState.streak = 1;
+        }
+        appState.lastActiveDate = today;
+        saveState();
+      }
+    }
+
+    function updateHeaderStats() {
+      const lvlObj = LEVELS.find(l => l.id === appState.currentLevel) || LEVELS[0];
+      document.getElementById('header-level-badge').textContent = lvlObj.id;
+      document.getElementById('header-level-name').textContent = lvlObj.name;
+      document.getElementById('stat-streak').textContent = appState.streak;
+      document.getElementById('stat-xp').textContent = appState.xp;
+      document.getElementById('stat-gems').textContent = appState.gems;
+
+      // Update badges
+      const vBadge = document.getElementById('vocab-badge-count');
+      if (appState.vocabulary.length > 0) {
+        vBadge.textContent = appState.vocabulary.length;
+        vBadge.classList.remove('hidden');
+      } else {
+        vBadge.classList.add('hidden');
+      }
+
+      const dueCount = getDueVocabulary().length;
+      const dBadge = document.getElementById('due-badge-count');
+      if (dueCount > 0) {
+        dBadge.textContent = dueCount;
+        dBadge.classList.remove('hidden');
+      } else {
+        dBadge.classList.add('hidden');
+      }
+    }
+
+    function showToast(msg, iconClass = 'fa-circle-check text-emerald-400') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').className = `fa-solid ${iconClass}`;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2800);
+    }
+
+    // =========================================================================
+    // 4. AUDIO ENGINE (WEB SPEECH API: TTS & STT FOR PRONUNCIATION)
+    // =========================================================================
+    function speakEnglish(text, rate = 0.95) {
+      if (!('speechSynthesis' in window)) {
+        showToast("La synthèse vocale n'est pas supportée sur ce navigateur.", "fa-triangle-exclamation text-amber-400");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = rate;
+      utterance.pitch = 1.0;
+
+      // Prefer natural English voice if available on iOS/macOS/Chrome
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v => v.lang.includes('en-US') && (v.name.includes('Samantha') || v.name.includes('Google') || v.name.includes('Daniel')))
+                     || voices.find(v => v.lang.startsWith('en'));
+      if (preferred) utterance.voice = preferred;
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Ensure voices load on Safari/iOS
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    // =========================================================================
+    // 5. GEMINI API INTEGRATION (AI TUTOR, VISION OCR, AUTO-ENRICHMENT)
+    // =========================================================================
+    const apiKey = ""; // Provided automatically at runtime
+
+    async function callGeminiWithRetry(model, payload, maxRetries = 3) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION & TAB RENDERING
+    // =========================================================================
+    let activeTab = 'path';
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tab;
+        btn.classList.toggle('text-indigo-600', isCurrent);
+        btn.classList.toggle('text-slate-400', !isCurrent);
+        const bg = btn.querySelector('.nav-icon-bg');
+        bg.classList.toggle('bg-indigo-50', isCurrent);
+      });
+
+      const container = document.getElementById('main-content');
+      container.scrollTop = 0;
+
+      if (tab === 'path') renderPathView();
+      else if (tab === 'vocab') renderVocabView();
+      else if (tab === 'tutor') renderTutorView();
+      else if (tab === 'review') renderReviewView();
+      else if (tab === 'profile') renderProfileView();
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 1: GAMIFIED LEARNING PATH (A1 -> C1)
+    // -------------------------------------------------------------------------
+    function renderPathView() {
+      const lvl = appState.currentLevel;
+      const lvlInfo = LEVELS.find(l => l.id === lvl) || LEVELS[0];
+      const lessons = CURRICULUM[lvl] || [];
+      const completedInLevel = lessons.filter(l => appState.completedLessons.includes(l.id)).length;
+      const progressPct = lessons.length ? Math.round((completedInLevel / lessons.length) * 100) : 0;
+      const dueVocabCount = getDueVocabulary().length;
+
+      let html = `
+        <div class="p-4 space-y-5">
+          <!-- Level Banner Card -->
+          <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-700 rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
+            <div class="relative z-10">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">Niveau CECRL ${lvlInfo.id}</span>
+                <button onclick="openLevelModal()" class="text-xs font-semibold underline opacity-90 hover:opacity-100">Changer</button>
+              </div>
+              <h1 class="font-display font-extrabold text-xl mb-1">${lvlInfo.name}</h1>
+              <p class="text-xs text-indigo-100 mb-4">${lvlInfo.desc}</p>
+
+              <!-- Progress bar -->
+              <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+                <span>Progression du niveau</span>
+                <span>${completedInLevel}/${lessons.length} modules (${progressPct}%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-indigo-950/40 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: ${progressPct}%"></div>
+              </div>
+            </div>
+            <i class="fa-solid fa-graduation-cap text-7xl text-white/10 absolute -bottom-2 -right-2"></i>
+          </div>
+
+          <!-- Daily Goal & Personal Vocab Integration Banner -->
+          <div class="grid grid-cols-2 gap-3">
+            <div onclick="switchTab('review')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-amber-300 transition">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-brain"></i></span>
+                <span class="text-xs font-extrabold text-amber-600">${dueVocabCount} à revoir</span>
+              </div>
+              <div class="font-display font-bold text-xs text-slate-800">Révision Flash</div>
+              <div class="text-[10px] text-slate-500">Mots de vos cours</div>
+            </div>
+
+            <div onclick="startCustomVocabQuiz()" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-rose-300 transition">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                <span class="text-xs font-extrabold text-rose-600">+30 XP</span>
+              </div>
+              <div class="font-display font-bold text-xs text-slate-800">Quiz Mes Mots</div>
+              <div class="text-[10px] text-slate-500">Exercices sur mesure</div>
+            </div>
+          </div>
+
+          <!-- Winding Lesson Path -->
+          <div>
+            <h2 class="font-display font-extrabold text-sm text-slate-800 uppercase tracking-wider mb-3 px-1">Parcours d'apprentissage</h2>
+            <div class="space-y-4 relative">
+      `;
+
+      lessons.forEach((lesson, idx) => {
+        const isDone = appState.completedLessons.includes(lesson.id);
+        const colorMap = {
+          emerald: 'bg-emerald-500 shadow-3d-emerald',
+          indigo: 'bg-indigo-600 shadow-3d-indigo',
+          coral: 'bg-rose-500 shadow-3d-coral',
+          amber: 'bg-amber-500 shadow-3d-amber',
+          rose: 'bg-rose-600 shadow-3d-coral'
+        };
+        const btnStyle = isDone ? 'bg-emerald-500 shadow-3d-emerald' : (colorMap[lesson.color] || 'bg-indigo-600 shadow-3d-indigo');
+
+        html += `
+          <div class="bg-white rounded-3xl p-4 border ${isDone ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200/90'} shadow-xs flex items-center gap-4">
+            <button onclick="startLesson('${lvl}', '${lesson.id}')" class="w-16 h-16 rounded-2xl ${btnStyle} text-white flex flex-col items-center justify-center shrink-0 btn-3d relative">
+              <i class="fa-solid ${isDone ? 'fa-check' : lesson.icon} text-xl mb-0.5"></i>
+              <span class="text-[10px] font-extrabold">+${lesson.xp} XP</span>
+            </button>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="text-[10px] font-bold uppercase tracking-wide text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">${lesson.theme}</span>
+                ${isDone ? '<span class="text-[10px] font-bold text-emerald-600"><i class="fa-solid fa-circle-check"></i> Validé</span>' : ''}
+              </div>
+              <h3 class="font-display font-extrabold text-sm text-slate-900 truncate">${lesson.title}</h3>
+              <p class="text-xs text-slate-500 line-clamp-1 mb-2">${lesson.subtitle}</p>
+              <button onclick="startLesson('${lvl}', '${lesson.id}')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1">
+                ${isDone ? 'Refaire la leçon' : 'Commencer la leçon'} <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      // Integrated Personal Course Module inside the General Path!
+      html += `
+              <div class="bg-gradient-to-r from-amber-50 to-orange-50 rounded-3xl p-4 border border-amber-200 shadow-xs flex items-center gap-4">
+                <button onclick="startCustomVocabQuiz()" class="w-16 h-16 rounded-2xl bg-amber-500 shadow-3d-amber text-white flex flex-col items-center justify-center shrink-0 btn-3d">
+                  <i class="fa-solid fa-book-open-reader text-xl mb-0.5"></i>
+                  <span class="text-[10px] font-extrabold">PERSO</span>
+                </button>
+                <div class="flex-1 min-w-0">
+                  <span class="text-[10px] font-bold uppercase tracking-wide text-amber-700 bg-amber-200/60 px-2 py-0.5 rounded-md">Synchronisé avec vos cours</span>
+                  <h3 class="font-display font-extrabold text-sm text-slate-900 mt-0.5">Mon Vocabulaire (${appState.vocabulary.length} mots)</h3>
+                  <p class="text-xs text-slate-600 mb-2">Exercices générés à partir de vos notes de cours.</p>
+                  <div class="flex gap-3">
+                    <button onclick="startCustomVocabQuiz()" class="text-xs font-bold text-amber-700 hover:underline">Lancer l'entraînement →</button>
+                    <button onclick="openAddVocabModal()" class="text-xs font-bold text-indigo-600 hover:underline">+ Ajouter</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('main-content').innerHTML = html;
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 2: PERSONAL VOCABULARY & COURSE SYNC (OCR, AUTO-ENRICH, FILTER)
+    // -------------------------------------------------------------------------
+    let vocabFilterTheme = 'ALL';
+    let vocabSearchQuery = '';
+
+    function renderVocabView() {
+      const themes = ['ALL', ...new Set(appState.vocabulary.map(v => v.theme))];
+      const filtered = appState.vocabulary.filter(v => {
+        const matchTheme = vocabFilterTheme === 'ALL' || v.theme === vocabFilterTheme;
+        const q = vocabSearchQuery.toLowerCase();
+        const matchSearch = !q || v.en.toLowerCase().includes(q) || v.fr.toLowerCase().includes(q) || (v.chapter && v.chapter.toLowerCase().includes(q));
+        return matchTheme && matchSearch;
+      });
+
+      let html = `
+        <div class="p-4 space-y-4">
+          <!-- Header & Action Buttons -->
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="font-display font-extrabold text-lg text-slate-900">Mon Vocabulaire</h1>
+              <p class="text-xs text-slate-500">${appState.vocabulary.length} expressions sauvegardées</p>
+            </div>
+            <button onclick="openAddVocabModal()" class="bg-indigo-600 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold shadow-3d-indigo btn-3d flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Ajouter / Scanner
+            </button>
+          </div>
+
+          <!-- Quick Action Banner: Photo Scan & Auto Exercise -->
+          <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-camera"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-slate-800">Notes de cours en photo</div>
+                <div class="text-[10px] text-slate-500">Extraction IA + traduction auto</div>
+              </div>
+            </div>
+            <button onclick="openAddVocabModal('photo')" class="bg-white text-indigo-600 border border-indigo-200 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">
+              Scanner
+            </button>
+          </div>
+
+          <!-- Search & Filter -->
+          <div class="space-y-2">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" value="${vocabSearchQuery}" oninput="vocabSearchQuery = this.value; renderVocabView();" placeholder="Rechercher un mot, un thème, un chapitre..." class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-xs" />
+            </div>
+
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              ${themes.map(t => `
+                <button onclick="vocabFilterTheme = '${t.replace(/'/g, "\\'")}'; renderVocabView();" class="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition ${vocabFilterTheme === t ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}">
+                  ${t === 'ALL' ? 'Tous les thèmes' : t}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Vocabulary Cards List -->
+          <div class="space-y-3">
+            ${filtered.length === 0 ? `
+              <div class="text-center py-10 bg-white rounded-3xl border border-slate-200">
+                <i class="fa-solid fa-book-open text-3xl text-slate-300 mb-2"></i>
+                <p class="text-xs font-bold text-slate-600">Aucun mot trouvé</p>
+                <p class="text-[11px] text-slate-400 mt-1">Ajoutez vos mots de cours ou importez une photo.</p>
+              </div>
+            ` : filtered.map(word => `
+              <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-display font-extrabold text-base text-slate-900">${word.en}</span>
+                      <button onclick="speakEnglish('${word.en.replace(/'/g, "\\'")}')" class="w-7 h-7 rounded-full bg-indigo-50 text-indigo-600 hover:bg-indigo-100 flex items-center justify-center text-xs" title="Écouter">
+                        <i class="fa-solid fa-volume-high"></i>
+                      </button>
+                      <button onclick="speakEnglish('${word.en.replace(/'/g, "\\'")}', 0.65)" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center text-[10px] font-bold" title="Écouter lentement">
+                        0.6x
+                      </button>
+                    </div>
+                    ${word.ipa ? `<div class="text-[11px] text-slate-400 font-mono">${word.ipa}</div>` : ''}
+                  </div>
+                  <button onclick="openEditVocabModal('${word.id}')" class="text-slate-400 hover:text-indigo-600 p-1">
+                    <i class="fa-solid fa-pen-to-square text-xs"></i>
+                  </button>
+                </div>
+
+                <div class="text-sm font-bold text-emerald-700 bg-emerald-50/70 px-2.5 py-1 rounded-lg inline-block">
+                  ${word.fr}
+                </div>
+
+                ${word.def ? `<p class="text-xs text-slate-600"><span class="font-semibold text-slate-700">Def:</span> ${word.def}</p>` : ''}
+                ${word.ex ? `
+                  <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 flex items-center justify-between gap-2">
+                    <p class="text-xs italic text-slate-700">« ${word.ex} »</p>
+                    <button onclick="speakEnglish('${word.ex.replace(/'/g, "\\'")}')" class="text-indigo-500 hover:text-indigo-700 shrink-0 text-xs">
+                      <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                  </div>
+                ` : ''}
+
+                <div class="flex items-center justify-between pt-1 text-[10px] text-slate-400 border-t border-slate-100">
+                  <div class="flex items-center gap-1.5">
+                    <span class="bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded">${word.theme}</span>
+                    ${word.chapter ? `<span class="text-slate-500">• ${word.chapter}</span>` : ''}
+                  </div>
+                  <span>Ajouté le ${word.dateAdded}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('main-content').innerHTML = html;
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 3: AI VIRTUAL PROFESSOR (CONVERSATION, CORRECTION, ADAPTIVE QUIZ)
+    // -------------------------------------------------------------------------
+    let isTutorTyping = false;
+
+    function renderTutorView() {
+      const topics = [
+        "Entretien d'embauche",
+        "Impact de l'IA sur le travail",
+        "Mondialisation & environnement",
+        "Commander au restaurant (A1/A2)",
+        "Défendre une opinion à l'oral"
+      ];
+
+      let html = `
+        <div class="flex flex-col h-[calc(100vh-7.8rem)]">
+          <!-- Tutor Header -->
+          <div class="bg-white px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-rose-500 text-white flex items-center justify-center text-lg shadow-xs">
+                <i class="fa-solid fa-robot"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h2 class="font-display font-extrabold text-sm text-slate-900">Prof. Alex (IA)</h2>
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                </div>
+                <p class="text-[11px] text-slate-500">Niveau adapté : <strong>${appState.currentLevel}</strong> • Correction en français</p>
+              </div>
+            </div>
+            <button onclick="generateAdaptiveAIExercise()" class="bg-amber-100 hover:bg-amber-200 text-amber-800 px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1" title="Générer un exercice adapté à mes erreurs">
+              <i class="fa-solid fa-dumbbell"></i> Exercice ciblé
+            </button>
+          </div>
+
+          <!-- Quick Topic Suggestions -->
+          <div class="bg-slate-100/80 px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar border-b border-slate-200/60 shrink-0">
+            ${topics.map(t => `
+              <button onclick="sendQuickTutorPrompt('${t.replace(/'/g, "\\'")}')" class="bg-white border border-slate-200 text-slate-700 hover:border-indigo-400 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap">
+                ${t}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Messages Feed -->
+          <div id="tutor-messages" class="flex-1 overflow-y-auto p-4 space-y-4">
+            ${appState.chatHistory.map(msg => {
+              if (msg.role === 'user') {
+                return `
+                  <div class="flex justify-end">
+                    <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-xs px-4 py-2.5 max-w-[82%] shadow-xs">
+                      <p class="text-xs leading-relaxed">${msg.text}</p>
+                    </div>
+                  </div>
+                `;
+              } else {
+                return `
+                  <div class="flex flex-col items-start space-y-1.5 max-w-[90%]">
+                    ${msg.correction ? `
+                      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs text-slate-800 w-full shadow-xs">
+                        <div class="font-bold text-amber-800 flex items-center gap-1.5 mb-1">
+                          <i class="fa-solid fa-spell-check"></i> Correction & Explication
+                        </div>
+                        <p class="text-xs leading-relaxed">${msg.correction}</p>
+                      </div>
+                    ` : ''}
+                    <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-xs p-3.5 shadow-xs w-full">
+                      <div class="flex items-start justify-between gap-2">
+                        <p class="text-xs font-medium text-slate-900 leading-relaxed">${msg.en}</p>
+                        <button onclick="speakEnglish('${msg.en.replace(/'/g, "\\'")}')" class="w-7 h-7 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 text-xs">
+                          <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                      </div>
+                      ${msg.fr ? `<p class="text-[11px] text-slate-400 mt-2 pt-2 border-t border-slate-100">${msg.fr}</p>` : ''}
+                    </div>
+                  </div>
+                `;
+              }
+            }).join('')}
+            ${isTutorTyping ? `
+              <div class="flex items-center gap-2 text-xs text-slate-500 bg-white px-3.5 py-2.5 rounded-2xl border border-slate-200 w-fit">
+                <i class="fa-solid fa-circle-notch fa-spin text-indigo-600"></i> Prof. Alex analyse et rédige...
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Chat Input Bar (Text + Voice Mic) -->
+          <div class="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
+            <button onclick="startTutorVoiceInput()" id="btn-tutor-mic" class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center justify-center shrink-0 transition" title="Parler en anglais">
+              <i class="fa-solid fa-microphone"></i>
+            </button>
+            <input type="text" id="tutor-input" onkeydown="if(event.key==='Enter') sendTutorMessage()" placeholder="Écrivez en anglais (ou posez une question)..." class="flex-1 bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button onclick="sendTutorMessage()" class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-3d-indigo btn-3d">
+              <i class="fa-solid fa-paper-plane text-xs"></i>
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('main-content').innerHTML = html;
+      const msgBox = document.getElementById('tutor-messages');
+      if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    function sendQuickTutorPrompt(topic) {
+      const input = document.getElementById('tutor-input');
+      input.value = `Let's practice talking about: ${topic}. Ask me a first question!`;
+      sendTutorMessage();
+    }
+
+    function startTutorVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast("Reconnaissance vocale non disponible sur ce navigateur.", "fa-circle-info text-amber-400");
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+
+      const micBtn = document.getElementById('btn-tutor-mic');
+      micBtn.classList.add('recording-pulse', 'bg-rose-600', 'text-white');
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('tutor-input').value = transcript;
+        micBtn.classList.remove('recording-pulse', 'bg-rose-600', 'text-white');
+        sendTutorMessage();
+      };
+      recognition.onerror = () => {
+        micBtn.classList.remove('recording-pulse', 'bg-rose-600', 'text-white');
+        showToast("Micro non détecté ou autorisation refusée.", "fa-triangle-exclamation text-amber-400");
+      };
+      recognition.onend = () => {
+        micBtn.classList.remove('recording-pulse', 'bg-rose-600', 'text-white');
+      };
+      recognition.start();
+    }
+
+    async function sendTutorMessage() {
+      const input = document.getElementById('tutor-input');
+      const userText = input.value.trim();
+      if (!userText || isTutorTyping) return;
+
+      appState.chatHistory.push({ role: 'user', text: userText });
+      input.value = '';
+      isTutorTyping = true;
+      renderTutorView();
+
+      const systemInstruction = `Tu es Alex, un professeur d'anglais bienveillant et expert pour un étudiant francophone de niveau ${appState.currentLevel}.
+      Règles strictes :
+      1. Analyse le message de l'utilisateur. S'il contient des fautes d'anglais (grammaire, vocabulaire, syntaxe, naturel) ou s'il a écrit en français, rédige une explication claire et pédagogique EN FRANÇAIS dans le champ "correction" (sinon mets null).
+      2. Réponds naturellement en anglais (adapté au niveau ${appState.currentLevel}) dans le champ "en", et termine toujours par une question ouverte pour encourager l'utilisateur à pratiquer l'expression orale/écrite.
+      3. Fournis la traduction française complète de ta réponse anglaise dans le champ "fr".
+      4. Si tu détectes une difficulté grammaticale/lexicale récurrente, résume-la en 3 mots dans "weaknessTopic".`;
+
+      const payload = {
+        contents: [{ parts: [{ text: `Historique récent: ${JSON.stringify(appState.chatHistory.slice(-4))}\nNouveau message élève: "${userText}"` }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              correction: { type: "STRING", nullable: true },
+              en: { type: "STRING" },
+              fr: { type: "STRING" },
+              weaknessTopic: { type: "STRING", nullable: true }
+            },
+            required: ["en", "fr"]
+          }
+        }
+      };
+
+      try {
+        const result = await callGeminiWithRetry('gemini-3-flash-preview', payload);
+        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const parsed = JSON.parse(rawJson);
+
+        if (parsed.weaknessTopic) {
+          appState.weaknesses.push(parsed.weaknessTopic);
+        }
+
+        appState.chatHistory.push({
+          role: 'ai',
+          en: parsed.en,
+          fr: parsed.fr,
+          correction: parsed.correction || null
+        });
+
+        appState.xp += 10;
+        saveState();
+      } catch (e) {
+        // Offline / fallback smart response
+        appState.chatHistory.push({
+          role: 'ai',
+          en: "That's a very interesting point! Could you tell me more about why you think that way?",
+          fr: "C'est un point très intéressant ! Pourriez-vous m'en dire plus sur les raisons pour lesquelles vous pensez ainsi ?",
+          correction: "Connexion IA momentanément indisponible — continuez à pratiquer, chaque phrase compte !"
+        });
+      } finally {
+        isTutorTyping = false;
+        renderTutorView();
+      }
+    }
+
+    async function generateAdaptiveAIExercise() {
+      showToast("Génération d'un exercice sur mesure...", "fa-wand-magic-sparkles text-indigo-400");
+      const focus = appState.weaknesses.length > 0
+        ? appState.weaknesses.slice(-2).join(', ')
+        : "Expressions professionnelles, connecteurs logiques et grammaire niveau " + appState.currentLevel;
+
+      const payload = {
+        contents: [{ parts: [{ text: `Génère 3 exercices d'anglais QCM interactifs pour un francophone de niveau ${appState.currentLevel}, ciblés sur : ${focus}. Chaque exercice doit avoir une explication détaillée en français.` }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                prompt: { type: "STRING" },
+                question: { type: "STRING" },
+                options: { type: "ARRAY", items: { type: "STRING" } },
+                answer: { type: "STRING" },
+                explanation: { type: "STRING" }
+              },
+              required: ["prompt", "question", "options", "answer", "explanation"]
+            }
+          }
+        }
+      };
+
+      try {
+        const res = await callGeminiWithRetry('gemini-3-flash-preview', payload);
+        const items = JSON.parse(res.candidates[0].content.parts[0].text);
+        const formatted = items.map(it => ({ type: 'mcq', ...it }));
+        launchCustomLessonObject({
+          id: 'ai-adaptive-' + Date.now(),
+          title: 'Entraînement Adaptatif IA',
+          xp: 35,
+          exercises: formatted
+        });
+      } catch (e) {
+        startCustomVocabQuiz();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 4: SPACED REPETITION REVIEWS (FLASHCARDS + AUTO QUIZ)
+    // -------------------------------------------------------------------------
+    let reviewSessionQueue = [];
+    let reviewIndex = 0;
+    let isFlashcardFlipped = false;
+
+    function getDueVocabulary() {
+      const now = Date.now();
+      return appState.vocabulary.filter(v => !v.nextReview || v.nextReview <= now);
+    }
+
+    function renderReviewView() {
+      const due = getDueVocabulary();
+
+      let html = `
+        <div class="p-4 space-y-5">
+          <div class="bg-gradient-to-br from-amber-500 to-orange-600 rounded-3xl p-5 text-white shadow-md">
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-white/20 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Répétition Espacée (SRS)</span>
+              <i class="fa-solid fa-brain text-2xl opacity-80"></i>
+            </div>
+            <h1 class="font-display font-extrabold text-xl mb-1">Révisions Intelligentes</h1>
+            <p class="text-xs text-amber-100">Ancrez durablement le vocabulaire de vos cours et leçons dans votre mémoire à long terme.</p>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center">
+              <div class="font-display font-extrabold text-2xl text-amber-600">${due.length}</div>
+              <div class="text-xs font-semibold text-slate-500">Cartes à réviser</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center">
+              <div class="font-display font-extrabold text-2xl text-emerald-600">${appState.vocabulary.filter(v => v.mastery >= 2).length}</div>
+              <div class="text-xs font-semibold text-slate-500">Mots maîtrisés</div>
+            </div>
+          </div>
+
+          <!-- Flashcard Interactive Player -->
+          <div id="flashcard-area">
+            ${renderFlashcardStage(due)}
+          </div>
+
+          <!-- Interactive Quiz Generator Button -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display font-bold text-sm text-slate-900">Quiz interactif personnalisé</h3>
+              <p class="text-xs text-slate-500">Génère automatiquement des exercices QCM et audio depuis votre carnet.</p>
+            </div>
+            <button onclick="startCustomVocabQuiz()" class="bg-indigo-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-3d-indigo btn-3d shrink-0">
+              Lancer Quiz
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('main-content').innerHTML = html;
+    }
+
+    function renderFlashcardStage(dueList) {
+      const pool = dueList.length > 0 ? dueList : appState.vocabulary;
+      if (pool.length === 0) {
+        return `<div class="bg-white rounded-3xl p-6 text-center border border-slate-200">
+          <p class="text-xs text-slate-500">Votre carnet est vide. Ajoutez des mots pour commencer les révisions !</p>
+        </div>`;
+      }
+
+      const card = pool[reviewIndex % pool.length];
+
+      return `
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm text-center space-y-4">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-400">
+            <span>${dueList.length > 0 ? 'À réviser maintenant' : 'Révision libre'}</span>
+            <span>${card.theme}</span>
+          </div>
+
+          <div onclick="isFlashcardFlipped = !isFlashcardFlipped; document.getElementById('flashcard-area').innerHTML = renderFlashcardStage(getDueVocabulary());" class="cursor-pointer py-6 px-3 rounded-2xl bg-slate-50 border border-slate-100 min-h-[170px] flex flex-col items-center justify-center transition">
+            <h2 class="font-display font-extrabold text-2xl text-slate-900 mb-2">${card.en}</h2>
+            ${card.ipa ? `<p class="text-xs text-slate-400 font-mono mb-3">${card.ipa}</p>` : ''}
+
+            <button onclick="event.stopPropagation(); speakEnglish('${card.en.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold inline-flex items-center gap-1.5 mb-3">
+              <i class="fa-solid fa-volume-high"></i> Écouter
+            </button>
+
+            ${isFlashcardFlipped ? `
+              <div class="w-full pt-3 border-t border-slate-200 animate-fade-in">
+                <div class="font-bold text-base text-emerald-600 mb-1">${card.fr}</div>
+                ${card.def ? `<p class="text-xs text-slate-600 mb-1">${card.def}</p>` : ''}
+                ${card.ex ? `<p class="text-xs italic text-slate-500">« ${card.ex} »</p>` : ''}
+              </div>
+            ` : `
+              <p class="text-[11px] text-indigo-500 font-semibold mt-2"><i class="fa-solid fa-hand-pointer mr-1"></i> Touchez pour voir la traduction</p>
+            `}
+          </div>
+
+          <!-- Spaced Repetition Grading Buttons -->
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <button onclick="gradeFlashcard('${card.id}', 0)" class="py-2.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs">
+              À revoir (1 min)
+            </button>
+            <button onclick="gradeFlashcard('${card.id}', 1)" class="py-2.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 font-bold text-xs">
+              Moyen (1 j)
+            </button>
+            <button onclick="gradeFlashcard('${card.id}', 2)" class="py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-xs shadow-3d-emerald btn-3d">
+              Facile (4 j)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function gradeFlashcard(wordId, quality) {
+      const idx = appState.vocabulary.findIndex(v => v.id === wordId);
+      if (idx !== -1) {
+        const intervals = [60 * 1000, 86400 * 1000, 4 * 86400 * 1000];
+        appState.vocabulary[idx].mastery = Math.min(5, (appState.vocabulary[idx].mastery || 0) + (quality > 0 ? 1 : 0));
+        appState.vocabulary[idx].nextReview = Date.now() + intervals[quality];
+        appState.xp += 5;
+        saveState();
+      }
+      isFlashcardFlipped = false;
+      reviewIndex += 1;
+      showToast("+5 XP • Planning de révision mis à jour !");
+      renderReviewView();
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 5: PROFILE, PROGRESS ANALYTICS & BACKUP/RESTORE
+    // -------------------------------------------------------------------------
+    function renderProfileView() {
+      const totalLessonsCount = Object.values(CURRICULUM).reduce((acc, arr) => acc + arr.length, 0);
+      const completedCount = appState.completedLessons.length;
+
+      let html = `
+        <div class="p-4 space-y-5">
+          <!-- Profile Header -->
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-emerald-500 text-white flex items-center justify-center font-display font-extrabold text-2xl shadow-sm">
+              ${appState.currentLevel}
+            </div>
+            <div>
+              <h1 class="font-display font-extrabold text-lg text-slate-900">Apprenante LingoPulse</h1>
+              <p class="text-xs text-slate-500">Objectif : Maîtrise B2 / C1 • Académique & Pro</p>
+              <span class="inline-block mt-1.5 text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">
+                Niveau actuel : ${appState.currentLevel}
+              </span>
+            </div>
+          </div>
+
+          <!-- Key Metrics Grid -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200 text-center">
+              <i class="fa-solid fa-fire text-amber-500 text-lg mb-1"></i>
+              <div class="font-display font-extrabold text-lg text-slate-900">${appState.streak} j</div>
+              <div class="text-[10px] text-slate-500 font-semibold">Série active</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200 text-center">
+              <i class="fa-solid fa-bolt text-emerald-500 text-lg mb-1"></i>
+              <div class="font-display font-extrabold text-lg text-slate-900">${appState.xp}</div>
+              <div class="text-[10px] text-slate-500 font-semibold">Points XP</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200 text-center">
+              <i class="fa-solid fa-book text-indigo-500 text-lg mb-1"></i>
+              <div class="font-display font-extrabold text-lg text-slate-900">${appState.vocabulary.length}</div>
+              <div class="text-[10px] text-slate-500 font-semibold">Mots perso</div>
+            </div>
+          </div>
+
+          <!-- Level Breakdown -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-3">
+            <h2 class="font-display font-extrabold text-sm text-slate-900">Progression par niveau CECRL</h2>
+            ${LEVELS.map(l => {
+              const lvlLessons = CURRICULUM[l.id] || [];
+              const done = lvlLessons.filter(item => appState.completedLessons.includes(item.id)).length;
+              const pct = lvlLessons.length ? Math.round((done / lvlLessons.length) * 100) : 0;
+              return `
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-slate-700">${l.id} — ${l.name}</span>
+                    <span class="text-indigo-600">${pct}%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-indigo-600 rounded-full" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Data Persistence & Safe Backup -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-3">
+            <h2 class="font-display font-extrabold text-sm text-slate-900">Sauvegarde & Synchronisation</h2>
+            <p class="text-xs text-slate-500">Votre progression et votre vocabulaire personnel sont enregistrés localement sur votre iPhone. Exportez une copie de sécurité à tout moment.</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="exportBackupJSON()" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-download"></i> Exporter mes données
+              </button>
+              <label class="py-2.5 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-upload"></i> Restaurer
+                <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+              </label>
+            </div>
+            <button onclick="openInstallModal()" class="w-full py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+              <i class="fa-brands fa-apple"></i> Guide d'installation sur iPhone
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('main-content').innerHTML = html;
+    }
+
+    function exportBackupJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute("href", dataStr);
+      dlAnchor.setAttribute("download", `lingopulse-backup-${new Date().toISOString().split('T')[0]}.json`);
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+      showToast("Sauvegarde téléchargée !");
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && imported.vocabulary) {
+            appState = { ...appState, ...imported };
+            saveState();
+            renderProfileView();
+            showToast("Progression et vocabulaire restaurés !");
+          }
+        } catch (err) {
+          showToast("Fichier de sauvegarde invalide.", "fa-circle-xmark text-rose-400");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE LESSON ENGINE (MCQ, ORDERING, LISTENING, SPEAKING)
+    // =========================================================================
+    let activeLesson = null;
+    let currentExIndex = 0;
+    let lessonHearts = 5;
+    let userSelectedOption = null;
+    let userOrderedWords = [];
+    let userSpokenText = '';
+
+    function startLesson(levelId, lessonId) {
+      const lesson = (CURRICULUM[levelId] || []).find(l => l.id === lessonId);
+      if (!lesson) return;
+      launchCustomLessonObject(lesson);
+    }
+
+    // Auto-generates exercises directly from the user's personal vocabulary!
+    function startCustomVocabQuiz() {
+      if (appState.vocabulary.length < 2) {
+        showToast("Ajoutez au moins 2 mots dans votre carnet !", "fa-circle-info text-amber-400");
+        openAddVocabModal();
+        return;
+      }
+
+      const shuffled = [...appState.vocabulary].sort(() => 0.5 - Math.random()).slice(0, 5);
+      const exercises = shuffled.map((word, idx) => {
+        const distractors = appState.vocabulary
+          .filter(w => w.id !== word.id)
+          .sort(() => 0.5 - Math.random())
+          .slice(0, 3)
+          .map(w => w.fr);
+
+        // Fill up if fewer than 4 words total
+        const fallbackDistractors = ['Croissance économique', 'Réunion stratégique', 'Développement durable', 'Chaîne logistique'];
+        while (distractors.length < 3) {
+          const fb = fallbackDistractors[distractors.length];
+          if (!distractors.includes(fb) && fb !== word.fr) distractors.push(fb);
+          else distractors.push('Autre expression (' + distractors.length + ')');
+        }
+
+        const options = [word.fr, ...distractors].sort(() => 0.5 - Math.random());
+
+        if (idx % 2 === 0) {
+          return {
+            type: 'mcq',
+            prompt: `Vocabulaire personnel (${word.theme}) — Quelle est la traduction de :`,
+            question: `« ${word.en} »`,
+            options,
+            answer: word.fr,
+            explanation: `« ${word.en} » signifie « ${word.fr} ». ${word.def ? 'Définition : ' + word.def : ''} ${word.ex ? 'Exemple : "' + word.ex + '"' : ''}`
+          };
+        } else {
+          return {
+            type: 'listen',
+            prompt: 'Compréhension orale (Vos mots de cours) — Écoutez et traduisez :',
+            audioText: word.en,
+            options,
+            answer: word.fr,
+            explanation: `Vous venez d'entendre « ${word.en} » (${word.ipa || 'anglais'}), qui se traduit par « ${word.fr} ».`
+          };
+        }
+      });
+
+      launchCustomLessonObject({
+        id: 'custom-vocab-quiz-' + Date.now(),
+        title: 'Révision de Mon Vocabulaire',
+        xp: 30,
+        exercises
+      });
+    }
+
+    function launchCustomLessonObject(lessonObj) {
+      activeLesson = lessonObj;
+      currentExIndex = 0;
+      lessonHearts = 5;
+      const overlay = document.getElementById('lesson-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      renderCurrentExercise();
+    }
+
+    function confirmCloseLesson() {
+      const overlay = document.getElementById('lesson-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      activeLesson = null;
+      switchTab(activeTab);
+    }
+
+    function renderCurrentExercise() {
+      const ex = activeLesson.exercises[currentExIndex];
+      const pct = Math.round(((currentExIndex) / activeLesson.exercises.length) * 100);
+      document.getElementById('lesson-progress-bar').style.width = `${Math.max(8, pct)}%`;
+      document.getElementById('lesson-hearts').textContent = lessonHearts;
+
+      userSelectedOption = null;
+      userOrderedWords = [];
+      userSpokenText = '';
+
+      const body = document.getElementById('lesson-body');
+      let contentHtml = `<div class="space-y-4">`;
+
+      // Type badge
+      const typeLabels = {
+        mcq: { label: 'Vocabulaire & Grammaire', icon: 'fa-spell-check', color: 'indigo' },
+        order: { label: 'Construction de phrase', icon: 'fa-puzzle-piece', color: 'emerald' },
+        listen: { label: 'Compréhension orale', icon: 'fa-headphones', color: 'amber' },
+        speak: { label: 'Prononciation orale', icon: 'fa-microphone', color: 'rose' }
+      };
+      const meta = typeLabels[ex.type] || typeLabels.mcq;
+
+      contentHtml += `
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-${meta.color}-600 bg-${meta.color}-50 px-3 py-1 rounded-full">
+          <i class="fa-solid ${meta.icon}"></i> ${meta.label}
+        </div>
+        <h2 class="font-display font-extrabold text-lg text-slate-900 leading-snug">${ex.prompt}</h2>
+      `;
+
+      // Render Exercise Specific UI
+      if (ex.type === 'mcq') {
+        contentHtml += `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 font-semibold text-base text-slate-800">
+            ${ex.question}
+          </div>
+          <div class="space-y-2.5 pt-2" id="mcq-options">
+            ${ex.options.map((opt, i) => `
+              <button onclick="selectMCQOption('${opt.replace(/'/g, "\\'")}', this)" class="mcq-opt w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 font-semibold text-sm text-slate-800 transition flex items-center justify-between">
+                <span>${opt}</span>
+                <span class="w-6 h-6 rounded-full border border-slate-300 text-[11px] flex items-center justify-center text-slate-400 font-bold">${String.fromCharCode(65 + i)}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (ex.type === 'order') {
+        const scrambled = [...ex.words].sort(() => 0.5 - Math.random());
+        contentHtml += `
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5 text-xs font-semibold text-indigo-900">
+            <i class="fa-solid fa-language mr-1.5"></i> ${ex.frenchHint}
+          </div>
+
+          <!-- Selected Sentence Dropzone -->
+          <div id="sentence-dropzone" class="min-h-[76px] p-3 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-wrap gap-2 items-center">
+            <span class="text-xs text-slate-400">Appuyez sur les mots ci-dessous pour former la phrase...</span>
+          </div>
+
+          <!-- Word Bank -->
+          <div id="word-bank" class="flex flex-wrap gap-2 pt-3 justify-center">
+            ${scrambled.map((w, idx) => `
+              <button onclick="toggleOrderWord(this, '${w.replace(/'/g, "\\'")}', ${idx})" data-idx="${idx}" class="word-chip px-3.5 py-2.5 rounded-xl bg-white border-2 border-slate-200 shadow-3d-slate btn-3d font-bold text-sm text-slate-800">
+                ${w}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (ex.type === 'listen') {
+        setTimeout(() => speakEnglish(ex.audioText, 0.92), 300);
+        contentHtml += `
+          <div class="flex items-center justify-center gap-3 py-4">
+            <button onclick="speakEnglish('${ex.audioText.replace(/'/g, "\\'")}', 0.95)" class="w-20 h-20 rounded-3xl bg-indigo-600 text-white shadow-3d-indigo btn-3d flex flex-col items-center justify-center gap-1">
+              <i class="fa-solid fa-volume-high text-2xl"></i>
+              <span class="text-[10px] font-bold">Normal</span>
+            </button>
+            <button onclick="speakEnglish('${ex.audioText.replace(/'/g, "\\'")}', 0.62)" class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 border border-amber-200 flex flex-col items-center justify-center gap-1">
+              <i class="fa-solid fa-gauge-simple text-lg"></i>
+              <span class="text-[10px] font-bold">Lent</span>
+            </button>
+          </div>
+          ${ex.question ? `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 font-semibold text-sm text-slate-800 text-center">${ex.question}</div>` : ''}
+          <div class="space-y-2.5 pt-2" id="mcq-options">
+            ${ex.options.map(opt => `
+              <button onclick="selectMCQOption('${opt.replace(/'/g, "\\'")}', this)" class="mcq-opt w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 font-semibold text-xs text-slate-800 transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (ex.type === 'speak') {
+        contentHtml += `
+          <div class="bg-slate-50 border border-slate-200 rounded-3xl p-5 text-center space-y-2">
+            <p class="font-display font-extrabold text-lg text-slate-900">« ${ex.targetText} »</p>
+            <p class="text-xs text-slate-500">${ex.frenchHint}</p>
+            <button onclick="speakEnglish('${ex.targetText.replace(/'/g, "\\'")}', 0.88)" class="mt-2 px-3.5 py-1.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-volume-high"></i> Écouter le modèle
+            </button>
+          </div>
+
+          <div class="flex flex-col items-center justify-center py-4 space-y-3">
+            <button onclick="recordPronunciation()" id="btn-record-pron" class="w-20 h-20 rounded-full bg-rose-500 text-white shadow-3d-coral btn-3d flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-microphone"></i>
+            </button>
+            <p id="pron-status" class="text-xs font-semibold text-slate-500">Appuyez sur le micro et lisez la phrase en anglais</p>
+            <div id="pron-transcript-box" class="hidden w-full bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-center text-xs font-bold text-indigo-900"></div>
+          </div>
+        `;
+      }
+
+      contentHtml += `</div>`;
+      body.innerHTML = contentHtml;
+
+      // Render Check Button in Footer
+      document.getElementById('lesson-footer').innerHTML = `
+        <button onclick="validateCurrentExercise()" class="w-full py-3.5 bg-emerald-500 text-white font-display font-extrabold rounded-2xl shadow-3d-emerald btn-3d text-sm uppercase tracking-wide">
+          Vérifier ma réponse
+        </button>
+      `;
+    }
+
+    function selectMCQOption(val, btnEl) {
+      userSelectedOption = val;
+      document.querySelectorAll('.mcq-opt').forEach(b => {
+        b.classList.remove('border-indigo-600', 'bg-indigo-50/60');
+        b.classList.add('border-slate-200', 'bg-white');
+      });
+      btnEl.classList.remove('border-slate-200', 'bg-white');
+      btnEl.classList.add('border-indigo-600', 'bg-indigo-50/60');
+    }
+
+    function toggleOrderWord(btnEl, word, idx) {
+      const existingPos = userOrderedWords.findIndex(item => item.idx === idx);
+      if (existingPos !== -1) {
+        userOrderedWords.splice(existingPos, 1);
+        btnEl.classList.remove('opacity-30', 'pointer-events-none');
+      } else {
+        userOrderedWords.push({ word, idx });
+        btnEl.classList.add('opacity-30', 'pointer-events-none');
+      }
+      renderSentenceDropzone();
+    }
+
+    function renderSentenceDropzone() {
+      const dz = document.getElementById('sentence-dropzone');
+      if (userOrderedWords.length === 0) {
+        dz.innerHTML = `<span class="text-xs text-slate-400">Appuyez sur les mots ci-dessous pour former la phrase...</span>`;
+        return;
+      }
+      dz.innerHTML = userOrderedWords.map(item => `
+        <button onclick="removeOrderedWord(${item.idx})" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow-xs">
+          ${item.word}
+        </button>
+      `).join('');
+    }
+
+    function removeOrderedWord(idx) {
+      userOrderedWords = userOrderedWords.filter(item => item.idx !== idx);
+      const chip = document.querySelector(`.word-chip[data-idx="${idx}"]`);
+      if (chip) chip.classList.remove('opacity-30', 'pointer-events-none');
+      renderSentenceDropzone();
+    }
+
+    function recordPronunciation() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        // Graceful fallback if browser blocks mic in iframe
+        const ex = activeLesson.exercises[currentExIndex];
+        userSpokenText = ex.targetText;
+        const box = document.getElementById('pron-transcript-box');
+        box.textContent = `Simulation vocale (micro non disponible) : "${userSpokenText}"`;
+        box.classList.remove('hidden');
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      const btn = document.getElementById('btn-record-pron');
+      const status = document.getElementById('pron-status');
+      btn.classList.add('recording-pulse');
+      status.textContent = "Écoute en cours... Parlez maintenant !";
+
+      recognition.onresult = (event) => {
+        userSpokenText = event.results[0][0].transcript;
+        btn.classList.remove('recording-pulse');
+        status.textContent = "Enregistrement terminé !";
+        const box = document.getElementById('pron-transcript-box');
+        box.textContent = `Vous avez dit : « ${userSpokenText} »`;
+        box.classList.remove('hidden');
+      };
+      recognition.onerror = () => {
+        btn.classList.remove('recording-pulse');
+        status.textContent = "Réessayez ou appuyez sur Vérifier pour continuer.";
+      };
+      recognition.start();
+    }
+
+    function normalizeText(str) {
+      return (str || '').toLowerCase().replace(/[.,!?;:'"’]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function validateCurrentExercise() {
+      const ex = activeLesson.exercises[currentExIndex];
+      let isCorrect = false;
+      let correctAnswerDisplay = '';
+
+      if (ex.type === 'mcq' || ex.type === 'listen') {
+        if (!userSelectedOption) {
+          showToast("Sélectionnez une réponse avant de valider !", "fa-circle-info text-amber-400");
+          return;
+        }
+        isCorrect = userSelectedOption === ex.answer;
+        correctAnswerDisplay = ex.answer;
+      } else if (ex.type === 'order') {
+        if (userOrderedWords.length === 0) {
+          showToast("Placez les mots pour former la phrase !", "fa-circle-info text-amber-400");
+          return;
+        }
+        const built = userOrderedWords.map(w => w.word).join(' ');
+        isCorrect = normalizeText(built) === normalizeText(ex.answer);
+        correctAnswerDisplay = ex.answer;
+      } else if (ex.type === 'speak') {
+        if (!userSpokenText) {
+          showToast("Appuyez sur le micro pour prononcer la phrase !", "fa-circle-info text-amber-400");
+          return;
+        }
+        const targetWords = normalizeText(ex.targetText).split(' ');
+        const spokenWords = normalizeText(userSpokenText).split(' ');
+        const matches = targetWords.filter(w => spokenWords.includes(w)).length;
+        isCorrect = (matches / targetWords.length) >= 0.65;
+        correctAnswerDisplay = ex.targetText;
+      }
+
+      if (!isCorrect) {
+        lessonHearts = Math.max(0, lessonHearts - 1);
+        document.getElementById('lesson-hearts').textContent = lessonHearts;
+      }
+
+      // Render Detailed French Feedback Card in Footer
+      const footer = document.getElementById('lesson-footer');
+      footer.innerHTML = `
+        <div class="rounded-2xl p-4 mb-3 ${isCorrect ? 'bg-emerald-50 border border-emerald-200' : 'bg-rose-50 border border-rose-200'}">
+          <div class="flex items-center gap-2 font-display font-extrabold text-sm ${isCorrect ? 'text-emerald-700' : 'text-rose-700'} mb-1">
+            <i class="fa-solid ${isCorrect ? 'fa-circle-check' : 'fa-circle-xmark'} text-base"></i>
+            <span>${isCorrect ? 'Excellent travail !' : 'Pas tout à fait — Voici la correction :'}</span>
+          </div>
+          ${!isCorrect ? `<p class="text-xs font-bold text-slate-900 mb-1.5">Bonne réponse : <span class="text-emerald-700">${correctAnswerDisplay}</span></p>` : ''}
+          <p class="text-xs text-slate-700 leading-relaxed">
+            <strong>Explication :</strong> ${ex.explanation}
+          </p>
+        </div>
+        <button onclick="nextExerciseStep()" class="w-full py-3.5 ${isCorrect ? 'bg-emerald-500 shadow-3d-emerald' : 'bg-rose-500 shadow-3d-coral'} text-white font-display font-extrabold rounded-2xl btn-3d text-sm uppercase">
+          Continuer
+        </button>
+      `;
+    }
+
+    function nextExerciseStep() {
+      currentExIndex += 1;
+      if (currentExIndex >= activeLesson.exercises.length) {
+        completeLessonScreen();
+      } else {
+        renderCurrentExercise();
+      }
+    }
+
+    function completeLessonScreen() {
+      document.getElementById('lesson-progress-bar').style.width = '100%';
+      const earnedXP = activeLesson.xp || 25;
+      const earnedGems = 10;
+
+      appState.xp += earnedXP;
+      appState.gems += earnedGems;
+      if (!appState.completedLessons.includes(activeLesson.id)) {
+        appState.completedLessons.push(activeLesson.id);
+      }
+      saveState();
+
+      document.getElementById('lesson-body').innerHTML = `
+        <div class="flex-1 flex flex-col items-center justify-center text-center py-8 space-y-4">
+          <div class="w-24 h-24 rounded-3xl bg-amber-400 text-white flex items-center justify-center text-5xl shadow-lg animate-bounce">
+            <i class="fa-solid fa-trophy"></i>
+          </div>
+          <h2 class="font-display font-extrabold text-2xl text-slate-900">Leçon terminée !</h2>
+          <p class="text-xs text-slate-500 max-w-xs">Vous progressez régulièrement vers votre objectif B2 / C1.</p>
+
+          <div class="grid grid-cols-2 gap-3 w-full max-w-xs pt-2">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+              <div class="text-xs font-bold text-emerald-700">XP Gagnés</div>
+              <div class="font-display font-extrabold text-xl text-emerald-600">+${earnedXP} XP</div>
+            </div>
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
+              <div class="text-xs font-bold text-rose-700">Récompense</div>
+              <div class="font-display font-extrabold text-xl text-rose-500">+${earnedGems} <i class="fa-solid fa-gem text-sm"></i></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('lesson-footer').innerHTML = `
+        <button onclick="confirmCloseLesson()" class="w-full py-3.5 bg-indigo-600 text-white font-display font-extrabold rounded-2xl shadow-3d-indigo btn-3d text-sm uppercase">
+          Retourner au parcours
+        </button>
+      `;
+    }
+
+    // =========================================================================
+    // 8. VOCABULARY ADDITION, AI AUTO-ENRICH & PHOTO OCR LOGIC
+    // =========================================================================
+    function openAddVocabModal(mode = 'single') {
+      const modal = document.getElementById('add-vocab-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setVocabModalMode(mode);
+    }
+
+    function closeAddVocabModal() {
+      const modal = document.getElementById('add-vocab-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setVocabModalMode(mode) {
+      ['single', 'bulk', 'photo'].forEach(m => {
+        document.getElementById(`vocab-form-${m}`).classList.toggle('hidden', m !== mode);
+        const tabBtn = document.getElementById(`vmode-${m}`);
+        tabBtn.classList.toggle('bg-white', m === mode);
+        tabBtn.classList.toggle('text-indigo-600', m === mode);
+        tabBtn.classList.toggle('shadow-xs', m === mode);
+        tabBtn.classList.toggle('text-slate-500', m !== mode);
+      });
+    }
+
+    async function autoEnrichSingleWord() {
+      const enVal = document.getElementById('vocab-input-en').value.trim();
+      if (!enVal) {
+        showToast("Saisissez d'abord un mot ou une expression anglaise.", "fa-circle-info text-amber-400");
+        return;
+      }
+
+      const btn = document.getElementById('btn-ai-enrich');
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> IA...`;
+      btn.disabled = true;
+
+      const payload = {
+        contents: [{ parts: [{ text: `Pour l'expression anglaise "${enVal}", fournis sa traduction française naturelle, sa transcription phonétique IPA + catégorie grammaticale, sa définition claire en anglais et une phrase d'exemple professionnelle ou courante en anglais.` }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              fr: { type: "STRING" },
+              ipa: { type: "STRING" },
+              def: { type: "STRING" },
+              ex: { type: "STRING" }
+            },
+            required: ["fr", "ipa", "def", "ex"]
+          }
+        }
+      };
+
+      try {
+        const res = await callGeminiWithRetry('gemini-3-flash-preview', payload);
+        const data = JSON.parse(res.candidates[0].content.parts[0].text);
+        document.getElementById('vocab-input-fr').value = data.fr || '';
+        document.getElementById('vocab-input-ipa').value = data.ipa || '';
+        document.getElementById('vocab-input-def').value = data.def || '';
+        document.getElementById('vocab-input-ex').value = data.ex || '';
+        showToast("Fiche enrichie automatiquement !");
+      } catch (e) {
+        showToast("Complétez manuellement ou réessayez.", "fa-triangle-exclamation text-amber-400");
+      } finally {
+        btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Auto-IA`;
+        btn.disabled = false;
+      }
+    }
+
+    function saveSingleVocabWord() {
+      const en = document.getElementById('vocab-input-en').value.trim();
+      const fr = document.getElementById('vocab-input-fr').value.trim();
+      if (!en || !fr) {
+        showToast("Le mot anglais et sa traduction française sont requis.", "fa-circle-info text-amber-400");
+        return;
+      }
+
+      const newWord = {
+        id: 'v-' + Date.now(),
+        en,
+        fr,
+        ipa: document.getElementById('vocab-input-ipa').value.trim(),
+        def: document.getElementById('vocab-input-def').value.trim(),
+        ex: document.getElementById('vocab-input-ex').value.trim(),
+        theme: document.getElementById('vocab-input-theme').value,
+        chapter: document.getElementById('vocab-input-chapter').value.trim() || 'Notes personnelles',
+        dateAdded: new Date().toISOString().split('T')[0],
+        mastery: 0,
+        nextReview: Date.now()
+      };
+
+      appState.vocabulary.unshift(newWord);
+      appState.xp += 5;
+      saveState();
+
+      // Clear inputs
+      ['vocab-input-en', 'vocab-input-fr', 'vocab-input-ipa', 'vocab-input-def', 'vocab-input-ex'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+
+      closeAddVocabModal();
+      showToast(`« ${en} » ajouté à votre carnet (+5 XP) !`);
+      if (activeTab === 'vocab') renderVocabView();
+      else if (activeTab === 'path') renderPathView();
+    }
+
+    async function processBulkVocab() {
+      const rawText = document.getElementById('vocab-bulk-text').value.trim();
+      if (!rawText) return;
+
+      const btn = document.getElementById('btn-bulk-ai');
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Extraction & Enrichissement IA...`;
+      btn.disabled = true;
+
+      const theme = document.getElementById('vocab-input-theme').value;
+      const chapter = document.getElementById('vocab-input-chapter').value.trim() || 'Import Liste';
+
+      const payload = {
+        contents: [{ parts: [{ text: `Extrais tous les mots ou expressions anglaises du texte suivant et génère pour chacun : en (anglais), fr (traduction française), ipa (phonétique + nature), def (définition anglaise), ex (exemple en anglais).\n\nTexte:\n${rawText}` }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                en: { type: "STRING" },
+                fr: { type: "STRING" },
+                ipa: { type: "STRING" },
+                def: { type: "STRING" },
+                ex: { type: "STRING" }
+              },
+              required: ["en", "fr", "ipa", "def", "ex"]
+            }
+          }
+        }
+      };
+
+      try {
+        const res = await callGeminiWithRetry('gemini-3-flash-preview', payload);
+        const extracted = JSON.parse(res.candidates[0].content.parts[0].text);
+        const today = new Date().toISOString().split('T')[0];
+
+        extracted.forEach((item, idx) => {
+          appState.vocabulary.unshift({
+            id: `v-bulk-${Date.now()}-${idx}`,
+            ...item,
+            theme,
+            chapter,
+            dateAdded: today,
+            mastery: 0,
+            nextReview: Date.now()
+          });
+        });
+
+        appState.xp += extracted.length * 5;
+        saveState();
+        document.getElementById('vocab-bulk-text').value = '';
+        closeAddVocabModal();
+        showToast(`${extracted.length} mots ajoutés et enrichis !`);
+        switchTab('vocab');
+      } catch (e) {
+        showToast("Erreur lors de l'analyse de la liste.", "fa-circle-xmark text-rose-400");
+      } finally {
+        btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Analyser & Enrichir toute la liste`;
+        btn.disabled = false;
+      }
+    }
+
+    async function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const dataUrl = e.target.result;
+        const base64Data = dataUrl.split(',')[1];
+        const mimeType = file.type || 'image/jpeg';
+
+        document.getElementById('photo-preview-box').classList.remove('hidden');
+        document.getElementById('photo-preview-img').src = dataUrl;
+        const statusEl = document.getElementById('photo-scan-status');
+        statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Lecture des notes de cours et génération des fiches...`;
+
+        const theme = document.getElementById('vocab-input-theme').value;
+        const chapter = document.getElementById('vocab-input-chapter').value.trim() || 'Notes photo';
+
+        const payload = {
+          contents: [{
+            role: "user",
+            parts: [
+              { text: "Analyse cette photo de notes de cours d'anglais. Extrais tous les mots ou expressions clés en anglais visibles sur l'image, et génère pour chacun : en (anglais), fr (traduction française précise), ipa (phonétique + nature grammaticale), def (définition anglaise), ex (phrase d'exemple)." },
+              { inlineData: { mimeType, data: base64Data } }
+            ]
+          }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  en: { type: "STRING" },
+                  fr: { type: "STRING" },
+                  ipa: { type: "STRING" },
+                  def: { type: "STRING" },
+                  ex: { type: "STRING" }
+                },
+                required: ["en", "fr", "ipa", "def", "ex"]
+              }
+            }
+          }
+        };
+
+        try {
+          const res = await callGeminiWithRetry('gemini-3-flash-preview', payload);
+          const words = JSON.parse(res.candidates[0].content.parts[0].text);
+          const today = new Date().toISOString().split('T')[0];
+
+          words.forEach((item, idx) => {
+            appState.vocabulary.unshift({
+              id: `v-ocr-${Date.now()}-${idx}`,
+              ...item,
+              theme,
+              chapter,
+              dateAdded: today,
+              mastery: 0,
+              nextReview: Date.now()
+            });
+          });
+
+          appState.xp += words.length * 5;
+          saveState();
+          statusEl.textContent = `${words.length} mots extraits avec succès !`;
+          setTimeout(() => {
+            closeAddVocabModal();
+            switchTab('vocab');
+            showToast(`${words.length} mots importés depuis votre photo !`);
+          }, 900);
+        } catch (err) {
+          statusEl.textContent = "Impossible de lire l'image. Essayez avec une photo plus nette.";
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Edit & Delete Personal Vocabulary
+    function openEditVocabModal(id) {
+      const word = appState.vocabulary.find(v => v.id === id);
+      if (!word) return;
+      document.getElementById('edit-vocab-id').value = word.id;
+      document.getElementById('edit-vocab-en').value = word.en;
+      document.getElementById('edit-vocab-fr').value = word.fr;
+      document.getElementById('edit-vocab-theme').value = word.theme || '';
+      document.getElementById('edit-vocab-chapter').value = word.chapter || '';
+      document.getElementById('edit-vocab-def').value = word.def || '';
+      document.getElementById('edit-vocab-ex').value = word.ex || '';
+
+      const modal = document.getElementById('edit-vocab-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditVocabModal() {
+      const modal = document.getElementById('edit-vocab-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveEditedVocab() {
+      const id = document.getElementById('edit-vocab-id').value;
+      const idx = appState.vocabulary.findIndex(v => v.id === id);
+      if (idx !== -1) {
+        appState.vocabulary[idx] = {
+          ...appState.vocabulary[idx],
+          en: document.getElementById('edit-vocab-en').value.trim(),
+          fr: document.getElementById('edit-vocab-fr').value.trim(),
+          theme: document.getElementById('edit-vocab-theme').value.trim(),
+          chapter: document.getElementById('edit-vocab-chapter').value.trim(),
+          def: document.getElementById('edit-vocab-def').value.trim(),
+          ex: document.getElementById('edit-vocab-ex').value.trim()
+        };
+        saveState();
+        showToast("Fiche mise à jour !");
+      }
+      closeEditVocabModal();
+      renderVocabView();
+    }
+
+    function deleteVocabFromEdit() {
+      const id = document.getElementById('edit-vocab-id').value;
+      appState.vocabulary = appState.vocabulary.filter(v => v.id !== id);
+      saveState();
+      closeEditVocabModal();
+      renderVocabView();
+      showToast("Mot supprimé du carnet.", "fa-trash text-rose-400");
+    }
+
+    // =========================================================================
+    // 9. LEVEL & INSTALL MODALS
+    // =========================================================================
+    function openLevelModal() {
+      const list = document.getElementById('level-list');
+      list.innerHTML = LEVELS.map(l => {
+        const active = l.id === appState.currentLevel;
+        return `
+          <button onclick="selectLevel('${l.id}')" class="w-full text-left p-3.5 rounded-2xl border-2 ${active ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white'} flex items-center justify-between transition">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-xl ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'} font-display font-extrabold text-sm flex items-center justify-center">
+                ${l.id}
+              </span>
+              <div>
+                <div class="font-display font-bold text-sm text-slate-900">${l.name}</div>
+                <div class="text-[11px] text-slate-500">${l.desc}</div>
+              </div>
+            </div>
+            ${active ? '<i class="fa-solid fa-circle-check text-indigo-600 text-lg"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('level-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLevelModal() {
+      const modal = document.getElementById('level-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectLevel(lvlId) {
+      appState.currentLevel = lvlId;
+      saveState();
+      closeLevelModal();
+      switchTab(activeTab);
+      showToast(`Niveau défini sur ${lvlId}`);
+    }
+
+    function openInstallModal() {
+      const modal = document.getElementById('install-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInstallModal() {
+      const modal = document.getElementById('install-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 10. INITIALIZE APPLICATION ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateHeaderStats();
+      switchTab('path');
+    });
+  </script>
+</body>
+</html>
